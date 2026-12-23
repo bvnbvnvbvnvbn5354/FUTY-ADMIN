@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>تسجيل الدخول · SA-MP</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090909;
+      --bg-elevated: #121212;
+      --surface: #171717;
+      --surface2: #1e1e1e;
+      --line: rgba(190, 190, 190, .12);
+      --line-strong: rgba(190, 190, 190, .32);
+      --gold: #b8b8b8;
+      --gold-2: #8f8f8f;
+      --gold-3: #ededed;
+      --gold-soft: rgba(190, 190, 190, .1);
+      --text: #f3f3f3;
+      --text2: #c6c6c6;
+      --muted: #969696;
+      --danger: #ef6b6b;
+      --radius: 16px;
+      --radius-sm: 11px;
+      font-family: 'Cairo', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(1100px 520px at 88% -8%, rgba(190, 190, 190, .09), transparent 52%),
+        radial-gradient(800px 420px at -8% 108%, rgba(150, 150, 150, .06), transparent 48%),
+        linear-gradient(180deg, #0d0d0d 0%, var(--bg) 40%, #090909 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(190, 190, 190, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(190, 190, 190, .025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+    }
+    main {
+      width: min(100%, 430px);
+      position: relative;
+      z-index: 1;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .brand-mark {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 21px;
+      background: linear-gradient(145deg, rgba(190, 190, 190, .16), var(--surface));
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 0 0 6px rgba(190, 190, 190, .04);
+      overflow: hidden;
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .eyebrow {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+    }
+    h1 {
+      margin: 2px 0 0;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      background: linear-gradient(180deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .login-card {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(38, 38, 38, .94), rgba(18, 18, 18, .97));
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 24px;
+      left: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: .7;
+    }
+    .form-heading { margin-bottom: 20px; }
+    .form-heading h2 { margin: 0 0 5px; font-size: 17px; font-weight: 800; }
+    .form-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .field { margin-bottom: 15px; }
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      background: var(--bg-elevated);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input::placeholder { color: #6e6e6e; }
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(190, 190, 190, .14);
+    }
+    button {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 5px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, var(--gold-3), var(--gold) 38%, var(--gold-2));
+      color: #111;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(150, 150, 150, .22);
+      transition: transform .15s, filter .15s, opacity .15s;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+    button:disabled { opacity: .6; cursor: wait; }
+    #error {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    footer {
+      margin-top: 18px;
+      color: #6f6f6f;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .login-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="brand">
+      <div class="brand-mark"><img src="/logo.webp" alt="شعار FURY FAMILY"></div>
+      <div class="eyebrow">SA-MP · CONTROL PANEL</div>
+      <h1>لوحة إدارة السيرفر</h1>
+      <p class="subtitle">سجّل الدخول للمتابعة إلى لوحة التحكم.</p>
+    </header>
+
+    <section class="login-card">
+      <div class="form-heading">
+        <h2>تسجيل الدخول</h2>
+        <p>أدخل بيانات حساب الإدارة.</p>
+      </div>
+      <form id="login-form">
+        <div class="field">
+          <label for="username">اسم المستخدم</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">كلمة المرور</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button id="submit" type="submit">دخول آمن</button>
+        <p id="error" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+    <footer>SERVER CONTROL · SA-MP</footer>
+  </main>
+  <script>
+    const form = document.getElementById('login-form');
+    const submitButton = document.getElementById('submit');
+    const errorElement = document.getElementById('error');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      submitButton.textContent = 'جارٍ التحقق...';
+      errorElement.textContent = '';
+
+      try {
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: form.elements.username.value,
+            password: form.elements.password.value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'تعذّر تسجيل الدخول.');
+        window.location.replace('/admin');
+      } catch (error) {
+        errorElement.textContent = error.message;
+        submitButton.disabled = false;
+        submitButton.textContent = 'دخول آمن';
+      }
+    });
+  </script>
+</body>
+</html>
