@@ -253,7 +253,7 @@ client.once('ready', async () => {
             });
 
             await webhook.send({
-                content: 'تم تشغيل بوت SA-MP بنجاح!'
+                content: 'اتصل بيا يا حبيك الزاب'
             });
 
             console.log('تم إرسال رسالة Webhook.');
