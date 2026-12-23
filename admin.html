@@ -3,92 +3,295 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10151f">
+  <meta name="theme-color" content="#090909">
   <title>لوحة إدارة SA-MP</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: Tahoma, Arial, sans-serif;
-      background: #10151f;
-      color: #f5f7fb;
+      --bg: #090909;
+      --bg-elevated: #121212;
+      --surface: #171717;
+      --surface2: #1e1e1e;
+      --surface3: #292929;
+      --line: rgba(190, 190, 190, .12);
+      --line-strong: rgba(190, 190, 190, .32);
+      --gold: #b8b8b8;
+      --gold-2: #8f8f8f;
+      --gold-3: #ededed;
+      --gold-soft: rgba(190, 190, 190, .1);
+      --text: #f3f3f3;
+      --text2: #c6c6c6;
+      --muted: #969696;
+      --danger: #ef6b6b;
+      --success: #5dcc8a;
+      --radius: 16px;
+      --radius-sm: 11px;
+      font-family: 'Cairo', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html { min-height: 100%; }
     body {
       min-height: 100vh;
       margin: 0;
       display: grid;
       place-items: center;
-      padding: 24px;
-      background: radial-gradient(ellipse at 50% 0, #213149 0, #10151f 58%);
+      padding: 32px 18px;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(1100px 520px at 88% -8%, rgba(190, 190, 190, .09), transparent 52%),
+        radial-gradient(800px 420px at -8% 108%, rgba(150, 150, 150, .06), transparent 48%),
+        linear-gradient(180deg, #0d0d0d 0%, var(--bg) 40%, #090909 100%);
     }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(190, 190, 190, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(190, 190, 190, .025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+    }
+    button { font-family: inherit; }
     main {
-      width: min(100%, 560px);
-      padding: 32px;
-      border: 1px solid #293447;
-      border-radius: 20px;
-      background: #171e2a;
-      box-shadow: 0 24px 80px #0006;
+      width: min(100%, 760px);
+      padding: 28px;
+      position: relative;
+      z-index: 1;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(31, 31, 31, .94), rgba(18, 18, 18, .97));
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
     }
-    .eyebrow { color: #91a4c1; font-size: 13px; }
-    h1 { margin: 10px 0 8px; font-size: clamp(24px, 5vw, 32px); }
-    .description { margin: 0 0 28px; color: #aab5c5; line-height: 1.8; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 24px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(190, 190, 190, .14), var(--surface));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28), 0 0 0 5px rgba(190, 190, 190, .04);
+      overflow: hidden;
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .eyebrow {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+    h1 {
+      margin: 3px 0 0;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      background: linear-gradient(180deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logout-button {
+      width: auto;
+      margin: 0;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text2);
+      font-size: 12px;
+      box-shadow: none;
+    }
+    .logout-button:hover:not(:disabled) {
+      border-color: rgba(239, 107, 107, .3);
+      background: rgba(239, 107, 107, .1);
+      color: #ff9a9a;
+      box-shadow: none;
+    }
+    .dashboard {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(38, 38, 38, .56), rgba(18, 18, 18, .72));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+    }
+    .section-heading { margin-bottom: 20px; }
+    .section-heading h2 {
+      margin: 0 0 5px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
     .status-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 18px;
-      border: 1px solid #303b4e;
-      border-radius: 14px;
-      background: #111722;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        radial-gradient(circle at 15% 50%, rgba(190, 190, 190, .08), transparent 40%),
+        var(--bg-elevated);
     }
-    .status-label { color: #aab5c5; font-size: 14px; }
-    .status-value { display: flex; align-items: center; gap: 9px; font-weight: 700; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #8190a4; }
-    .connected .dot { background: #41d39a; box-shadow: 0 0 12px #41d39a88; }
-    .disconnected .dot { background: #fa6b77; }
+    .status-label { color: var(--text2); font-size: 13px; font-weight: 700; }
+    .status-value {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 4px rgba(150, 150, 150, .1);
+    }
+    .connected { color: var(--success); }
+    .connected .dot { background: var(--success); box-shadow: 0 0 12px rgba(93, 204, 138, .55); }
+    .disconnected { color: var(--danger); }
+    .disconnected .dot { background: var(--danger); box-shadow: 0 0 12px rgba(239, 107, 107, .35); }
     button {
       width: 100%;
-      margin-top: 20px;
-      padding: 15px 18px;
-      border: 0;
-      border-radius: 12px;
-      background: #d84c5c;
-      color: white;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 1px solid rgba(239, 107, 107, .26);
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, rgba(239, 107, 107, .16), rgba(239, 107, 107, .08));
+      color: #ff9a9a;
       font: inherit;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
-      transition: background .15s, transform .15s;
+      transition: transform .15s, filter .15s, opacity .15s, box-shadow .15s;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
     }
-    button:hover:not(:disabled) { background: #ec5969; transform: translateY(-1px); }
-    button:disabled { cursor: not-allowed; opacity: .48; }
-    #message { min-height: 24px; margin: 16px 0 0; color: #aab5c5; font-size: 14px; }
-    .warning { margin-top: 24px; color: #8895a8; font-size: 12px; line-height: 1.7; }
+    button:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(239, 107, 107, .12);
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { cursor: not-allowed; opacity: .48; box-shadow: none; }
+    #message {
+      min-height: 20px;
+      margin: 14px 2px 0;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+    .warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(9, 9, 9, .45);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .warning-mark { color: var(--gold); font-weight: 900; }
+    footer {
+      margin-top: 20px;
+      color: #6f6f6f;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-align: center;
+    }
+    @media (max-width: 560px) {
+      body { padding: 16px 12px; }
+      main { padding: 18px; border-radius: 18px; }
+      .topbar { margin-bottom: 18px; padding-bottom: 18px; }
+      .brand-mark { width: 44px; height: 44px; flex-basis: 44px; border-radius: 13px; }
+      .logout-button { padding: 8px 10px; font-size: 11px; }
+      .dashboard { padding: 18px; }
+      .status-card { padding: 15px; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <div class="eyebrow">SA-MP · ADMIN</div>
-    <h1>لوحة إدارة السيرفر</h1>
-    <p class="description">تابع اتصال خادم اللعبة ونفّذ الإجراءات الإدارية.</p>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><img src="/logo.webp" alt="شعار FURY FAMILY"></div>
+        <div>
+          <div class="eyebrow">SA-MP · CONTROL PANEL</div>
+          <h1>لوحة إدارة السيرفر</h1>
+        </div>
+      </div>
+      <button id="logout" class="logout-button" type="button">تسجيل الخروج</button>
+    </header>
 
-    <section class="status-card" aria-live="polite">
-      <span class="status-label">اتصال خادم اللعبة</span>
-      <span id="status" class="status-value"><span class="dot"></span><span>جارٍ التحقق...</span></span>
+    <section class="dashboard">
+      <div class="section-heading">
+        <h2>نظرة عامة</h2>
+        <p class="description">تابع اتصال خادم اللعبة ونفّذ الإجراءات الإدارية.</p>
+      </div>
+
+      <section class="status-card" aria-live="polite">
+        <span class="status-label">اتصال خادم اللعبة</span>
+        <span id="status" class="status-value"><span class="dot"></span><span>جارٍ التحقق...</span></span>
+      </section>
+
+      <button id="clear" type="button" disabled>مسح جميع المركبات</button>
+      <p id="message" role="status"></p>
+      <p class="warning"><span class="warning-mark" aria-hidden="true">!</span><span>هذا الإجراء يرسل أمرًا فوريًا إلى اللعبة. تأكد قبل الضغط.</span></p>
     </section>
-
-    <button id="clear" type="button" disabled>مسح جميع المركبات</button>
-    <p id="message" role="status"></p>
-    <p class="warning">هذا الإجراء يرسل أمرًا فوريًا إلى اللعبة. تأكد قبل الضغط.</p>
+    <footer>SERVER CONTROL · SA-MP</footer>
   </main>
   <script>
     const statusElement = document.getElementById('status');
     const clearButton = document.getElementById('clear');
+    const logoutButton = document.getElementById('logout');
     const messageElement = document.getElementById('message');
 
     async function refreshStatus() {
       try {
         const response = await fetch('/admin/status');
+        if (response.status === 401) {
+          window.location.replace('/');
+          return;
+        }
         if (!response.ok) throw new Error('تعذّر قراءة حالة السيرفر.');
         const { gameConnected } = await response.json();
         statusElement.className = `status-value ${gameConnected ? 'connected' : 'disconnected'}`;
@@ -107,6 +310,10 @@
       messageElement.textContent = 'جارٍ إرسال الأمر...';
       try {
         const response = await fetch('/admin/clearvehicles', { method: 'POST' });
+        if (response.status === 401) {
+          window.location.replace('/');
+          return;
+        }
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'تعذّر تنفيذ الأمر.');
         messageElement.textContent = result.message;
@@ -114,6 +321,18 @@
         messageElement.textContent = error.message;
       } finally {
         await refreshStatus();
+      }
+    });
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch('/logout', { method: 'POST' });
+        if (!response.ok) throw new Error('تعذّر تسجيل الخروج.');
+        window.location.replace('/');
+      } catch (error) {
+        messageElement.textContent = error.message;
+        logoutButton.disabled = false;
       }
     });
 
