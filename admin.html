@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151f">
+  <title>لوحة إدارة SA-MP</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #10151f;
+      color: #f5f7fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 0, #213149 0, #10151f 58%);
+    }
+    main {
+      width: min(100%, 560px);
+      padding: 32px;
+      border: 1px solid #293447;
+      border-radius: 20px;
+      background: #171e2a;
+      box-shadow: 0 24px 80px #0006;
+    }
+    .eyebrow { color: #91a4c1; font-size: 13px; }
+    h1 { margin: 10px 0 8px; font-size: clamp(24px, 5vw, 32px); }
+    .description { margin: 0 0 28px; color: #aab5c5; line-height: 1.8; }
+    .status-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border: 1px solid #303b4e;
+      border-radius: 14px;
+      background: #111722;
+    }
+    .status-label { color: #aab5c5; font-size: 14px; }
+    .status-value { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #8190a4; }
+    .connected .dot { background: #41d39a; box-shadow: 0 0 12px #41d39a88; }
+    .disconnected .dot { background: #fa6b77; }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #d84c5c;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+    button:hover:not(:disabled) { background: #ec5969; transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    #message { min-height: 24px; margin: 16px 0 0; color: #aab5c5; font-size: 14px; }
+    .warning { margin-top: 24px; color: #8895a8; font-size: 12px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">SA-MP · ADMIN</div>
+    <h1>لوحة إدارة السيرفر</h1>
+    <p class="description">تابع اتصال خادم اللعبة ونفّذ الإجراءات الإدارية.</p>
+
+    <section class="status-card" aria-live="polite">
+      <span class="status-label">اتصال خادم اللعبة</span>
+      <span id="status" class="status-value"><span class="dot"></span><span>جارٍ التحقق...</span></span>
+    </section>
+
+    <button id="clear" type="button" disabled>مسح جميع المركبات</button>
+    <p id="message" role="status"></p>
+    <p class="warning">هذا الإجراء يرسل أمرًا فوريًا إلى اللعبة. تأكد قبل الضغط.</p>
+  </main>
+  <script>
+    const statusElement = document.getElementById('status');
+    const clearButton = document.getElementById('clear');
+    const messageElement = document.getElementById('message');
+
+    async function refreshStatus() {
+      try {
+        const response = await fetch('/admin/status');
+        if (!response.ok) throw new Error('تعذّر قراءة حالة السيرفر.');
+        const { gameConnected } = await response.json();
+        statusElement.className = `status-value ${gameConnected ? 'connected' : 'disconnected'}`;
+        statusElement.lastElementChild.textContent = gameConnected ? 'متصل' : 'غير متصل';
+        clearButton.disabled = !gameConnected;
+      } catch {
+        statusElement.className = 'status-value disconnected';
+        statusElement.lastElementChild.textContent = 'تعذّر التحقق';
+        clearButton.disabled = true;
+      }
+    }
+
+    clearButton.addEventListener('click', async () => {
+      if (!window.confirm('هل أنت متأكد من مسح جميع المركبات؟')) return;
+      clearButton.disabled = true;
+      messageElement.textContent = 'جارٍ إرسال الأمر...';
+      try {
+        const response = await fetch('/admin/clearvehicles', { method: 'POST' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'تعذّر تنفيذ الأمر.');
+        messageElement.textContent = result.message;
+      } catch (error) {
+        messageElement.textContent = error.message;
+      } finally {
+        await refreshStatus();
+      }
+    });
+
+    refreshStatus();
+    window.setInterval(refreshStatus, 15000);
+  </script>
+</body>
+</html>

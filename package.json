@@ -1,0 +1,13 @@
+{
+  "name": "samp-discord-bot",
+  "version": "1.0.0",
+  "description": "Discord bot connected to SA-MP via WebSocket",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.14.0",
+    "ws": "^8.16.0"
+  }
+}
