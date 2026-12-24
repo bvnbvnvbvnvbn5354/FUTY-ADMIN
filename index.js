@@ -255,6 +255,7 @@ client.once('clientReady', async () => {
 
     try {
         if (config.discordWebhookUrl) {
+            await new Promise(resolve => setTimeout(resolve, 3000));
             const webhook = new WebhookClient({
                 url: config.discordWebhookUrl
             });
