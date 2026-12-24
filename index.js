@@ -114,10 +114,30 @@ const server = http.createServer(async (request, response) => {
     try {
         const requestPath = new URL(request.url, 'http://localhost').pathname;
 
-        if (requestPath === '/health' && request.method === 'GET') {
-            sendJson(response, 200, { status: 'ok' });
-            return;
-        }
+       if (
+    requestPath === '/health' &&
+    (request.method === 'GET' || request.method === 'HEAD')
+) {
+    if (request.method === 'HEAD') {
+        response.writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store'
+        });
+        response.end();
+    } else {
+        sendJson(response, 200, { status: 'ok' });
+    }
+    return;
+}
+
+// دعم فحص UptimeRobot للصفحة الرئيسية
+if (requestPath === '/' && request.method === 'HEAD') {
+    response.writeHead(200, {
+        'Cache-Control': 'no-store'
+    });
+    response.end();
+    return;
+}
 
         if (requestPath === '/logo.webp' && request.method === 'GET') {
             response.writeHead(200, {
